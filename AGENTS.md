@@ -4,16 +4,16 @@
 - **Đang hỏi thì chỉ trả lời, chừng nào kêu làm mới làm:** Khi người dùng chỉ đang hỏi, thảo luận hoặc trao đổi ý tưởng, chỉ trả lời rõ ràng; tuyệt đối không tự ý sửa code, sửa file hay chạy thay đổi khi chưa có lệnh đồng ý thực hiện.
 - **Thảo luận trước khi sửa:** Khi người dùng đề xuất thay đổi, bổ sung dữ liệu hoặc chỉnh giao diện, luôn trao đổi chốt phương án trước.
 - **Chỉ làm trên bản chạy thử nội bộ (local) trước:** Mọi chỉnh sửa phải thực hiện và kiểm tra trên bản nội bộ (`d:\PROJECT\WEB TIỆM CHỮ NHỎ`, chạy thử qua `serve.ps1` / `Mo_Web_Tiem_Chu_Nho.bat`) để người dùng duyệt trước.
-- **TUYỆT ĐỐI KHÔNG tự ý deploy lên web chính thức:** Không chạy lệnh deploy lên Netlify (`https://tiemchunho.netlify.app`, site ID `458e69cb-1977-43fe-ad3b-c97313283c84`) cho đến khi người dùng ra lệnh đồng ý deploy rõ ràng.
-- **Dùng chung cấu hình Production ở Local (Không dùng Staging):** Theo yêu cầu của chủ dự án, `js/supabase-config.js` ở Local và `deploy/js/supabase-config.js` đều trỏ trực tiếp về **Production (`fpricolbzpiapzcczmxv`)** để đăng nhập bằng tài khoản thật; khi kiểm thử ở Local tuyệt đối không sửa/xóa dữ liệu thật của học viên.
+- **TUYỆT ĐỐI KHÔNG tự ý deploy lên web chính thức:** Không tự ý push lên nhánh `main` hay kích hoạt workflow deploy lên GitHub Pages (`https://chrumei.github.io/tiemchunho/`, repo `chrumei/tiemchunho`) cho đến khi người dùng ra lệnh đồng ý deploy rõ ràng.
+- **Dùng chung cấu hình Production ở Local (Không dùng Staging):** Theo yêu cầu của chủ dự án, `js/supabase-config.js` ở Local trỏ trực tiếp về **Production (`fpricolbzpiapzcczmxv`)** để đăng nhập bằng tài khoản thật; khi kiểm thử ở Local tuyệt đối không sửa/xóa dữ liệu thật của học viên.
 - **Sao lưu trước khi sửa lớn hoặc chạy SQL:** Không chạy SQL migration lên Supabase thật nếu chưa sao lưu dữ liệu Production và chưa được người dùng duyệt.
 - **Bảo toàn & Cách ly dữ liệu học viên:** Mọi thay đổi ở `store.js` / `auth.js` phải giữ nguyên dữ liệu cũ (Xu, vật phẩm, tiến độ, sổ hay sai), tách riêng dữ liệu cục bộ như `writingPages` theo từng tài khoản, và không tự động xóa dữ liệu chưa sao lưu khi đăng xuất.
 - **Báo cáo kiểm thử trung thực:** Tách rõ hạng mục đã kiểm thử thực tế trên trình duyệt/thiết bị với hạng mục mới kiểm tra bằng script/cú pháp; chưa test thực tế thì ghi rõ "Chưa kiểm thử".
 
-## 2. Quy tắc khi có lệnh Deploy lên chính thức
-- Chỉ đồng bộ các file web sạch (`index.html`, `assets/`, `css/`, `js/`) vào thư mục `deploy/` rồi deploy **duy nhất thư mục `deploy/`** lên site `tiemchunho` (`458e69cb-1977-43fe-ad3b-c97313283c84`).
-- **TUYỆT ĐỐI KHÔNG deploy** thư mục gốc hoặc các file nội bộ (`docs/`, `supabase/`, `*.ps1`, `*.bat`, `*.md`, `.netlify/`).
-- Giữ quyền truy cập công khai trên Netlify (`requiresSSOTeamLogin: false`, `requiresPassword: false`) để học sinh mở link trực tiếp.
+## 2. Quy tắc khi có lệnh Deploy lên chính thức (GitHub Pages)
+- Việc xuất bản website thực hiện qua **GitHub Actions** (`.github/workflows/deploy.yml`) khi push lên nhánh `main` (hoặc chạy thủ công trên GitHub).
+- Workflow chỉ đóng gói đúng các file web sạch (`index.html`, `assets/`, `css/`, `js/`) và `.nojekyll`; **TUYỆT ĐỐI KHÔNG đưa** các file nội bộ (`docs/`, `supabase/`, `*.ps1`, `*.bat`, `*.md`, `AGENTS.md`) vào gói xuất bản GitHub Pages.
+- Giữ GitHub Pages ở chế độ công khai để học sinh mở link `https://chrumei.github.io/tiemchunho/` trực tiếp.
 
 ## 3. Quy tắc nội dung & bảo mật của dự án
 - Chỉ dùng dữ liệu chuẩn **New HSK 1 (3.0)** của **Tiệm Chữ Nhỏ**; không bao giờ trộn dữ liệu từ các dự án khác.

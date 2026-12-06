@@ -51,6 +51,7 @@ Website **Tiệm Chữ Nhỏ** đã tích hợp sẵn hệ thống **Tài khoả
 ---
 
 ## Bước 5: Đưa website lên mạng miễn phí để gửi link cho học sinh
-Vì dự án là web tĩnh thuần (`HTML/CSS/JS`), bạn có thể đưa lên mạng miễn phí trong 1 phút bằng một trong 2 cách:
-- **Netlify Drop (nhanh nhất, không cần Git):** Truy cập https://app.netlify.com/drop → kéo thả thư mục `WEB TIỆM CHỮ NHỎ` (nên bỏ thư mục `docs` chứa file PDF nặng ra trước khi tải lên để tải cực nhanh!) → nhận ngay đường link `https://...netlify.app` để gửi cho học sinh!
-- **GitHub Pages:** Đẩy mã nguồn (không kèm thư mục `docs` PDF) lên kho GitHub → bật Settings → Pages.
+Vì dự án là web tĩnh thuần (`HTML/CSS/JS`), website được xuất bản tự động qua **GitHub Pages**:
+- Đẩy mã nguồn lên nhánh `main` của kho GitHub `chrumei/tiemchunho` (thư mục `docs/` chứa PDF nặng đã được loại trừ sẵn qua `.gitignore`).
+- Trên GitHub vào **Settings → Pages → Build and deployment / Source**, chọn **`GitHub Actions`**.
+- Workflow `.github/workflows/deploy.yml` sẽ tự động đóng gói các file web sạch (`index.html`, `assets/`, `css/`, `js/`) và xuất bản ra địa chỉ **`https://chrumei.github.io/tiemchunho/`**.

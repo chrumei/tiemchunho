@@ -1,6 +1,5 @@
-# Netlify local state (do not commit)
-.netlify/
-deploy/.netlify/
+# GitHub Pages build staging (do not commit)
+_site/
 
 # Local reference PDFs & OS files
 docs/
