@@ -1,0 +1,8 @@
+# Netlify local state (do not commit)
+.netlify/
+deploy/.netlify/
+
+# Local reference PDFs & OS files
+docs/
+.DS_Store
+Thumbs.db

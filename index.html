@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tiệm Chữ Nhỏ</title>
+  <meta name="description" content="Tiệm Chữ Nhỏ: Một góc nhỏ để học tiếng Trung theo cách nhẹ nhàng và vui vẻ. Giáo trình New HSK 1 (3.0), Nhập môn tiếng Trung, Luyện viết, Góc Tiệm Nhỏ, Vui học và Kiểm tra.">
+  <meta name="theme-color" content="#F6F2E9">
+
+  <!-- Website Favicon & Mobile Home Screen Icons (Mẫu 2: Tiệm Gấu Trúc 小字) -->
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png">
+  <link rel="shortcut icon" href="assets/favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+
+  <!-- Open Graph / Zalo / Messenger / Facebook Link Share Preview -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://tiemchunho.netlify.app/">
+  <meta property="og:site_name" content="Tiệm Chữ Nhỏ">
+  <meta property="og:title" content="Tiệm Chữ Nhỏ">
+  <meta property="og:description" content="Mỗi ngày một chút tiếng Trung ♡ Giáo trình New HSK 1 (3.0), Nhập môn tiếng Trung, Luyện viết A4, Góc Tiệm Nhỏ và Kiểm tra trực tuyến.">
+  <meta property="og:image" content="https://tiemchunho.netlify.app/assets/hero-illustration.jpg">
+  <meta property="og:image:alt" content="Tiệm Chữ Nhỏ — Không gian tự học và giảng dạy tiếng Trung New HSK 1 (3.0)">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Tiệm Chữ Nhỏ">
+  <meta name="twitter:description" content="Mỗi ngày một chút tiếng Trung ♡ Giáo trình New HSK 1 (3.0) nhẹ nhàng & vui vẻ.">
+  <meta name="twitter:image" content="https://tiemchunho.netlify.app/assets/hero-illustration.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet">
+  <!-- Standard Simplified Kaiti webfont fallback for Chinese writing practice sheets -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-screen-webfont@1.7.0/style.css">
+  <link rel="stylesheet" href="css/styles.css?v=20261202b">
+  <!-- Optional HanziWriter CDN for animated stroke order (gracefully falls back to built-in canvas offline) -->
+  <script defer src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.5/dist/hanzi-writer.min.js"></script>
+  <!-- Optional Supabase JS v2 CDN for Cloud Accounts & Tutor Tracking (gracefully runs locally when offline/unconfigured) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="tcn-auth-locked">
+  <!-- Mandatory Login / Sign-up Gate before entering Tiệm Chữ Nhỏ -->
+  <div id="auth-gate" class="auth-gate" role="region" aria-label="Đăng nhập Tiệm Chữ Nhỏ">
+    <div class="auth-gate-card">
+      <div class="auth-gate-brand">
+        <span class="brand-logo-badge auth-gate-logo" aria-hidden="true"><img src="assets/logo-tcn.jpg" alt=""></span>
+        <div>
+          <div class="auth-gate-title">Tiệm Chữ Nhỏ</div>
+          <div class="auth-gate-sub"><span class="zh">小字馆</span> · New HSK 1 (3.0)</div>
+        </div>
+      </div>
+      <div id="auth-gate-body">
+        <p class="small-muted text-center" style="margin:1.25rem 0;">Đang kiểm tra phiên đăng nhập...</p>
+      </div>
+    </div>
+  </div>
+
+  <a href="#main-content" class="skip-link">Bỏ qua đến nội dung chính</a>
+
+  <!-- Top Navigation Header (8 main sections) -->
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a href="#home" class="brand-logo" aria-label="Tiệm Chữ Nhỏ - Trang chủ">
+        <span class="brand-logo-badge" aria-hidden="true"><img src="assets/logo-tcn.jpg" alt=""></span>
+        <span class="brand-text">
+          <span class="brand-name">Tiệm Chữ Nhỏ</span>
+          <span class="brand-sub"><span class="zh">小字馆</span> · HSK 1 (3.0)</span>
+        </span>
+      </a>
+
+      <nav class="main-nav" id="main-nav" aria-label="Điều hướng chính">
+        <a href="#home" class="nav-link" data-route="home">Trang chủ</a>
+        <a href="#basics" class="nav-link" data-route="basics">Kiến thức căn bản</a>
+        <a href="#curriculum" class="nav-link" data-route="curriculum">Học theo giáo trình</a>
+        <a href="#explore" class="nav-link" data-route="explore">Khám phá</a>
+        <a href="#games" class="nav-link" data-route="games">Vui học</a>
+        <a href="#tests" class="nav-link" data-route="tests">Ôn tập &amp; kiểm tra</a>
+        <a href="#tutor" class="nav-link" data-route="tutor">Góc gia sư</a>
+        <a href="#tools" class="nav-link" data-route="tools">Công cụ học tập</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="streak-header-pill" id="streak-header-btn" title="Chuỗi ngày học liên tiếp" hidden>
+          <span aria-hidden="true">🔥</span><span id="streak-header-count">0</span><span>ngày</span>
+        </button>
+        <button type="button" class="icon-btn header-tool-btn" id="quick-dict-btn" title="Tra từ nhanh không rời bài học (Ctrl + K)" aria-label="Tra từ nhanh">
+          <span aria-hidden="true">🔎</span><span class="tool-label">Tra từ</span>
+        </button>
+        <button type="button" class="icon-btn header-tool-btn" id="quick-write-btn" title="Luyện viết chữ Hán nhanh không rời bài học" aria-label="Viết thử nhanh">
+          <span aria-hidden="true">✍️</span><span class="tool-label">Viết thử</span>
+        </button>
+        <div class="notif-menu-wrap">
+          <button type="button" class="icon-btn notif-btn" id="notif-btn" title="Thông báo bài kiểm tra định kỳ" aria-label="Thông báo" aria-expanded="false">
+            <span aria-hidden="true">🔔</span>
+            <span class="notif-badge" id="notif-badge" hidden>0</span>
+          </button>
+          <div class="reading-popover notif-popover" id="notif-popover" hidden>
+            <div style="font-weight:700;font-size:0.9rem;margin-bottom:0.5rem;">🔔 Thông báo bài kiểm tra</div>
+            <div id="notif-list" class="small-muted">Đang kiểm tra…</div>
+          </div>
+        </div>
+        <div class="reading-menu-wrap">
+          <button type="button" class="icon-btn header-tool-btn" id="reading-prefs-btn" title="Cài đặt âm thanh, tốc độ đọc và giao diện chữ Hán" aria-label="Cài đặt" aria-expanded="false">
+            <span aria-hidden="true">⚙️</span><span class="tool-label">Cài đặt</span>
+          </button>
+          <div class="reading-popover settings-popover" id="reading-popover" hidden>
+            <div style="font-weight:700;font-size:0.9rem;margin-bottom:0.65rem;display:flex;align-items:center;gap:0.4rem;">
+              <span>⚙️</span><span>Cài đặt chung</span>
+            </div>
+            <div class="mb-sm tcn-setting-row" id="sfx-toggle-row" style="padding:0.55rem 0.65rem;background:var(--ivory);border-radius:var(--radius-sm);border:1px solid var(--sand);cursor:pointer;">
+              <div class="flex items-center justify-between gap-sm" style="font-size:0.86rem;font-weight:600;">
+                <span>🔊 Âm thanh hiệu ứng (Web &amp; Game)</span>
+                <button type="button" role="switch" aria-checked="true" class="tcn-check-btn is-on" id="sfx-sound-toggle" aria-label="Bật hoặc tắt âm thanh hiệu ứng">
+                  <span class="tcn-check-tick" aria-hidden="true">✓</span>
+                </button>
+              </div>
+            </div>
+            <div class="mb-sm" style="padding-bottom:0.55rem;border-bottom:1px solid var(--sand);">
+              <div class="small-muted" style="margin-bottom:0.35rem;">Tốc độ &amp; Giọng đọc tiếng Trung:</div>
+              <div class="flex flex-wrap gap-xs mb-xs">
+                <button type="button" class="btn btn-xs btn-secondary" data-tts-speed="1">1.0x</button>
+                <button type="button" class="btn btn-xs btn-outline" data-tts-speed="0.75">0.75x</button>
+                <button type="button" class="btn btn-xs btn-outline" data-tts-speed="0.6">0.6x</button>
+                <button type="button" class="btn btn-xs btn-soft" id="tts-test-btn">🔊 Nghe thử</button>
+              </div>
+              <select class="select" id="tts-voice-select" style="width:100%;font-size:0.78rem;padding:0.28rem 0.45rem;">
+                <option value="auto">✨ Tự chọn giọng tự nhiên nhất</option>
+              </select>
+              <div class="small-muted" style="font-size:0.7rem;margin-top:0.22rem;line-height:1.35;">💡 Mẹo: Dùng <strong>Microsoft Edge</strong> (giọng <em>Xiaoxiao / Yunxi Natural</em>) hoặc bật giọng <em>Nâng cao</em> trên iPad để nghe mượt như người thật.</div>
+            </div>
+            <div class="mb-sm" style="padding-bottom:0.55rem;border-bottom:1px solid var(--sand);">
+              <div class="small-muted" style="margin-bottom:0.35rem;">Giao diện &amp; Kiểu chữ Hán:</div>
+              <div class="flex flex-wrap gap-xs mb-xs">
+                <button type="button" class="btn btn-xs btn-secondary" data-theme-mode="light">☀️ Sáng</button>
+                <button type="button" class="btn btn-xs btn-outline" data-theme-mode="dark">🌙 Tối</button>
+                <button type="button" class="btn btn-xs btn-secondary" data-hanzi-font="kaiti">🖌️ Chữ Khải</button>
+                <button type="button" class="btn btn-xs btn-outline" data-hanzi-font="modern">🔤 Hiện đại</button>
+              </div>
+              <div class="small-muted" style="margin-bottom:0.3rem;">Màu giao diện (dịu nhẹ):</div>
+              <div class="flex flex-wrap gap-xs mb-xs">
+                <button type="button" class="pastel-pill is-active" data-pastel-theme="default"><span class="pastel-swatch-dot" style="background:#C98268;"></span>Mặc định</button>
+                <button type="button" class="pastel-pill" data-pastel-theme="sky"><span class="pastel-swatch-dot" style="background:#648EBA;"></span>Mây xanh</button>
+                <button type="button" class="pastel-pill" data-pastel-theme="matcha"><span class="pastel-swatch-dot" style="background:#6D9871;"></span>Matcha</button>
+                <button type="button" class="pastel-pill" data-pastel-theme="peach"><span class="pastel-swatch-dot" style="background:#D9848F;"></span>Đào sữa</button>
+                <button type="button" class="pastel-pill" data-pastel-theme="lavender"><span class="pastel-swatch-dot" style="background:#8C77B3;"></span>Oải hương</button>
+                <button type="button" class="pastel-pill" data-pastel-theme="honey"><span class="pastel-swatch-dot" style="background:#D49A4A;"></span>Mật ong</button>
+              </div>
+              <div class="small-muted" style="margin:0.35rem 0 0.25rem;">Hiệu ứng 4 mùa rơi nhẹ:</div>
+              <select class="select" id="season-effect-select" style="width:100%;font-size:0.78rem;padding:0.28rem 0.45rem;">
+                <option value="off">Tắt hiệu ứng</option>
+                <optgroup label="🌸 Mùa Xuân">
+                  <option value="spring_sakura">🌸 Hoa đào rơi</option>
+                  <option value="spring_plum">🌼 Hoa mai vàng</option>
+                  <option value="spring_leaf">🍃 Lá non bay</option>
+                </optgroup>
+                <optgroup label="☀️ Mùa Hạ">
+                  <option value="summer_sun">☀️ Hoa nắng</option>
+                  <option value="summer_daisy">🌻 Hoa hướng dương</option>
+                  <option value="summer_bubble">🫧 Bong bóng nhẹ</option>
+                </optgroup>
+                <optgroup label="🍁 Mùa Thu">
+                  <option value="autumn_maple">🍁 Lá phong đỏ</option>
+                  <option value="autumn_yellow">🍂 Lá vàng rơi</option>
+                </optgroup>
+                <optgroup label="❄️ Mùa Đông">
+                  <option value="winter_snow">❄️ Tuyết rơi</option>
+                  <option value="winter_xmas">🎄 Giáng sinh (Thông &amp; Chuông)</option>
+                  <option value="winter_snowman">⛄ Tuyết &amp; Người tuyết</option>
+                </optgroup>
+              </select>
+              <div class="small-muted" style="font-size:0.72rem;margin-top:0.2rem;">Tự động tạm dừng khi em đang làm bài kiểm tra.</div>
+            </div>
+            <div class="mb-sm">
+              <div class="small-muted" style="margin-bottom:0.35rem;">Cỡ chữ Hán:</div>
+              <div class="flex gap-sm">
+                <button type="button" class="btn btn-xs btn-outline" data-hanzi-scale="1">Vừa</button>
+                <button type="button" class="btn btn-xs btn-outline" data-hanzi-scale="1.15">Lớn</button>
+                <button type="button" class="btn btn-xs btn-outline" data-hanzi-scale="1.3">Rất lớn</button>
+              </div>
+            </div>
+            <div style="border-top:1px solid var(--sand);padding-top:0.7rem;">
+              <div class="flex items-center justify-between gap-sm tcn-setting-row" id="tone-toggle-row" style="cursor:pointer;font-size:0.86rem;font-weight:600;padding:0.45rem 0.65rem;background:var(--ivory);border-radius:var(--radius-sm);border:1px solid var(--sand);">
+                <span>🎨 Tô màu 4 thanh điệu</span>
+                <button type="button" role="switch" aria-checked="false" class="tcn-check-btn" id="tone-colors-toggle" aria-label="Bật hoặc tắt tô màu 4 thanh điệu">
+                  <span class="tcn-check-tick" aria-hidden="true">✓</span>
+                </button>
+              </div>
+              <div class="tone-legend mt-sm">
+                <span class="tone-chip t1">1: mā</span>
+                <span class="tone-chip t2">2: má</span>
+                <span class="tone-chip t3">3: mǎ</span>
+                <span class="tone-chip t4">4: mà</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="icon-btn header-tool-btn" id="account-btn" title="Tài khoản học sinh / gia sư" aria-label="Tài khoản">
+          <span aria-hidden="true">👤</span><span class="tool-label">Tài khoản</span>
+        </button>
+        <button type="button" class="hamburger-btn" id="hamburger-btn" aria-label="Mở menu điều hướng" aria-expanded="false" aria-controls="mobile-drawer">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Navigation Drawer -->
+  <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+  <aside class="mobile-drawer" id="mobile-drawer" aria-label="Menu di động" hidden>
+    <div class="drawer-header">
+      <div class="brand-logo">
+        <span class="brand-logo-badge" aria-hidden="true"><img src="assets/logo-tcn.jpg" alt=""></span>
+        <span class="brand-text">
+          <span class="brand-name">Tiệm Chữ Nhỏ</span>
+          <span class="brand-sub">Mỗi ngày một chút tiếng Trung ♡</span>
+        </span>
+      </div>
+      <button type="button" class="close-btn" id="drawer-close" aria-label="Đóng menu">&times;</button>
+    </div>
+    <nav class="drawer-nav">
+      <a href="#home" class="drawer-link" data-route="home"><span>01</span> Trang chủ</a>
+      <a href="#basics" class="drawer-link" data-route="basics"><span>02</span> Kiến thức căn bản</a>
+      <a href="#curriculum" class="drawer-link" data-route="curriculum"><span>03</span> Học theo giáo trình</a>
+      <a href="#explore" class="drawer-link" data-route="explore"><span>04</span> Khám phá</a>
+      <a href="#games" class="drawer-link" data-route="games"><span>05</span> Vui học</a>
+      <a href="#tests" class="drawer-link" data-route="tests"><span>06</span> Ôn tập &amp; kiểm tra</a>
+      <a href="#tutor" class="drawer-link" data-route="tutor"><span>07</span> Góc gia sư</a>
+      <a href="#tools" class="drawer-link" data-route="tools"><span>08</span> Công cụ học tập</a>
+    </nav>
+    <div class="drawer-footer">
+      <p class="zh-quote">每天进步一点点，中文越来越好！</p>
+      <p class="small-muted">Đăng nhập tài khoản để đồng bộ tiến độ học tập giữa các thiết bị.</p>
+    </div>
+  </aside>
+
+  <!-- Main SPA View Mount -->
+  <main id="main-content" class="main-content" tabindex="-1"></main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="brand-logo">
+            <span class="brand-logo-badge" aria-hidden="true"><img src="assets/logo-tcn.jpg" alt=""></span>
+            <span class="brand-text">
+              <span class="brand-name">Tiệm Chữ Nhỏ</span>
+              <span class="brand-sub zh">每天进步一点点，中文越来越好！</span>
+            </span>
+          </div>
+          <p class="footer-desc">
+            Một góc nhỏ để học tiếng Trung theo cách nhẹ nhàng và vui vẻ. Phục vụ đồng thời người tự học, học sinh – sinh viên và gia sư giảng dạy theo chương trình <strong>New HSK 1 (3.0)</strong>.
+          </p>
+          <p class="footer-note">
+            <strong>Lưu trữ &amp; Đồng bộ:</strong> Học tự do không cần tài khoản sẽ lưu cục bộ trên trình duyệt; đăng nhập tài khoản để tự động đồng bộ tiến độ giữa máy tính và điện thoại.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h3>Điều hướng</h3>
+          <ul>
+            <li><a href="#home">Trang chủ</a></li>
+            <li><a href="#basics">Kiến thức căn bản</a></li>
+            <li><a href="#curriculum">Học theo giáo trình HSK 1 (3.0)</a></li>
+            <li><a href="#explore">Khám phá tiếng Trung</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3>Thực hành &amp; Giảng dạy</h3>
+          <ul>
+            <li><a href="#games">Vui học tiếng Trung</a></li>
+            <li><a href="#tests">Ôn tập &amp; kiểm tra</a></li>
+            <li class="footer-tutor-link"><a href="#tutor">Góc gia sư</a></li>
+            <li><a href="#tools">Công cụ học tập</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3>Hướng dẫn &amp; Liên hệ</h3>
+          <ul class="guide-list">
+            <li><strong>Người mới bắt đầu:</strong> Học <a href="#basics">Nhập môn tiếng Trung</a> trước khi vào Bài 1.</li>
+            <li><strong>Phát âm:</strong> Bấm nút loa để nghe giọng đọc tiếng Trung phổ thông (TTS).</li>
+            <li><strong>Giáo trình gốc:</strong> Biên soạn bám sát <em>Giáo trình New HSK 1 (新HSK教程1)</em> – 15 bài học.</li>
+            <li><strong>Hỗ trợ học viên:</strong> Liên hệ trực tiếp gia sư phụ trách lớp học của bạn.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>© Tiệm Chữ Nhỏ · <em>Mỗi ngày một chút tiếng Trung ♡</em></p>
+        <div class="footer-badges">
+          <span class="tag tag-foundation">Kiến thức nền tảng</span>
+          <span class="tag tag-curriculum">Kiến thức giáo trình</span>
+          <span class="tag tag-extended">Kiến thức mở rộng</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Quick Utility Slide-over Drawer (Tra từ & Viết thử không rời trang) -->
+  <div class="drawer-backdrop" id="quick-drawer-backdrop" hidden></div>
+  <aside class="quick-drawer" id="quick-drawer" role="dialog" aria-modal="true" aria-label="Tra từ nhanh và Viết thử" hidden>
+    <div class="drawer-header">
+      <div class="flex gap-sm">
+        <button type="button" class="tab-btn active" data-qtab="dict" style="padding:0.42rem 0.8rem;font-size:0.84rem;">🔎 Tra từ nhanh</button>
+        <button type="button" class="tab-btn" data-qtab="write" style="padding:0.42rem 0.8rem;font-size:0.84rem;">✍️ Viết thử</button>
+      </div>
+      <button type="button" class="close-btn" id="quick-drawer-close" aria-label="Đóng bảng tiện ích">&times;</button>
+    </div>
+    <div class="quick-drawer-body" id="quick-drawer-body"></div>
+  </aside>
+
+  <!-- Global Vocabulary Detail Modal -->
+  <div class="modal-backdrop" id="vocab-modal-backdrop" hidden>
+    <div class="modal-dialog vocab-modal" role="dialog" aria-modal="true" aria-labelledby="vocab-modal-title">
+      <div class="modal-header">
+        <div id="vocab-modal-badges" class="modal-badges"></div>
+        <button type="button" class="close-btn" id="vocab-modal-close" aria-label="Đóng cửa sổ">&times;</button>
+      </div>
+      <div class="modal-body" id="vocab-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Account Auth Modal (Student / Tutor Login & Cloud Sync) -->
+  <div class="modal-backdrop" id="auth-modal-backdrop" hidden>
+    <div class="modal-dialog" style="width:min(520px,100%);" role="dialog" aria-modal="true" aria-label="Tài khoản Tiệm Chữ Nhỏ">
+      <div class="modal-header">
+        <div class="flex items-center gap-sm">
+          <span class="brand-logo-badge" style="width:32px;height:32px;" aria-hidden="true"><img src="assets/logo-tcn.jpg" alt=""></span>
+          <strong class="serif">Tài khoản Tiệm Chữ Nhỏ</strong>
+        </div>
+        <button type="button" class="close-btn" id="auth-modal-close" aria-label="Đóng">&times;</button>
+      </div>
+      <div class="modal-body" id="auth-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Writing Practice Worksheet Modal (Xuất phiếu luyện viết A4) -->
+  <div class="modal-backdrop" id="writing-sheet-modal-backdrop" hidden>
+    <div class="modal-dialog writing-sheet-modal" role="dialog" aria-modal="true" aria-label="Xuất phiếu luyện viết chữ Hán A4">
+      <div class="modal-header">
+        <div class="flex items-center gap-sm">
+          <span class="brand-seal" style="width:30px;height:30px;font-size:0.75rem;" aria-hidden="true">笔</span>
+          <div>
+            <strong class="serif" style="display:block;line-height:1.2;">Xuất phiếu luyện viết chữ Hán (PDF / In A4)</strong>
+            <span class="small-muted" style="font-size:0.76rem;">Chọn theo từng bài HSK 1 (3.0) hoặc tích chọn chữ tự do · Hỗ trợ Khải thư &amp; thứ tự nét</span>
+          </div>
+        </div>
+        <button type="button" class="close-btn" id="writing-sheet-modal-close" aria-label="Đóng">&times;</button>
+      </div>
+      <div class="modal-body" id="writing-sheet-modal-body" style="padding:1rem 1.25rem;"></div>
+    </div>
+  </div>
+
+  <!-- Dedicated Print-Only Root for A4 Writing Worksheet -->
+  <div id="tcn-print-sheet-root" aria-hidden="true"></div>
+
+  <!-- Toast Notification -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <!-- Core Scripts (Classic script loading so file:// and http:// both work reliably) -->
+  <script src="js/supabase-config.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/auth.js"></script>
+
+  <!-- Centralized Data Layer -->
+  <script src="js/data/radicals.js"></script>
+  <script src="js/data/characters.js"></script>
+  <script src="js/data/lessons-1-5.js"></script>
+  <script src="js/data/lessons-6-10.js?v=20261202"></script>
+  <script src="js/data/lessons-11-15.js?v=20261202"></script>
+  <script src="js/data/basics-data.js"></script>
+  <script src="js/data/explore-data.js"></script>
+  <script src="js/data/explore-extra.js"></script>
+  <script src="js/data/shop-config.js"></script>
+  <script src="js/data/blindbox-config.js"></script>
+  <script src="js/data/sbt-questions.js?v=20261202"></script>
+  <script src="js/data/extra-question-bank.js?v=20261202"></script>
+  <script src="js/data/speed-sentences.js?v=20261205"></script>
+  <script src="js/data/registry.js?v=20261202"></script>
+  <script src="js/components/exam-builder.js?v=20261202"></script>
+
+  <!-- Reusable UI Components -->
+  <script src="js/components/stroke-canvas.js"></script>
+  <script src="js/components/writing-sheet.js"></script>
+  <script src="js/components/digital-notebook.js"></script>
+  <script src="js/components/shop-art.js"></script>
+  <script src="js/components/tiny-shop.js"></script>
+  <script src="js/components/blind-box.js"></script>
+  <script src="js/components/quick-drawer.js"></script>
+  <script src="js/components/vocab-modal.js"></script>
+  <script src="js/components/quiz-engine.js"></script>
+  <script src="js/components/speed-test.js"></script>
+  <script src="js/data/tutor-slides-data.js?v=20261202"></script>
+  <script src="js/components/tutor-slides.js?v=20261202"></script>
+
+  <!-- Views -->
+  <script src="js/views/home.js?v=20261202"></script>
+  <script src="js/views/basics.js"></script>
+  <script src="js/views/curriculum.js"></script>
+  <script src="js/views/explore.js"></script>
+  <script src="js/views/games.js?v=20261202"></script>
+  <script src="js/views/tests.js?v=20261202"></script>
+  <script src="js/views/tutor.js"></script>
+  <script src="js/views/tools.js"></script>
+
+  <!-- App Bootstrap -->
+  <script src="js/app.js?v=20261203"></script>
+</body>
+</html>
