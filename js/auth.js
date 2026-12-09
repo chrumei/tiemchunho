@@ -633,15 +633,35 @@ window.TCN = window.TCN || {};
     return { ok: true, data: localRec, localOnly: true };
   }
 
+  const ASSIGNMENT_SUMMARY_COLS = 'id, tutor_id, target_student_id, title, lessons, categories, difficulty, question_count, time_limit_minutes, due_date, created_at';
+  const SUBMISSION_SUMMARY_COLS = 'id, assignment_id, student_id, score, total, percent, duration_sec, grading_status, tutor_feedback, created_at';
+
+  async function fetchStudentProfilesForTutor() {
+    if (!client || !isTutor()) return [];
+    try {
+      const { data, error } = await client
+        .from('profiles')
+        .select('id, full_name, email, role, created_at')
+        .eq('role', 'student')
+        .order('created_at', { ascending: false });
+      if (!error && Array.isArray(data)) return data;
+    } catch (e) {}
+    return [];
+  }
+
   async function fetchAssignmentsForTutor() {
     if (client && isTutor()) {
       try {
-        const { data: list, error } = await client
-          .from('tutor_assignments')
-          .select('*')
-          .order('created_at', { ascending: false });
+        const [{ data: list, error }, { data: subs }] = await Promise.all([
+          client
+            .from('tutor_assignments')
+            .select(ASSIGNMENT_SUMMARY_COLS)
+            .order('created_at', { ascending: false }),
+          client
+            .from('assignment_submissions')
+            .select(SUBMISSION_SUMMARY_COLS)
+        ]);
         if (!error && Array.isArray(list)) {
-          const { data: subs } = await client.from('assignment_submissions').select('*');
           return list.map(a => ({
             ...a,
             submissions: (subs || []).filter(s => s.assignment_id === a.id)
@@ -655,32 +675,77 @@ window.TCN = window.TCN || {};
     }));
   }
 
+  async function fetchAssignmentQuestions(assignmentId) {
+    if (client && isLoggedIn() && assignmentId && !String(assignmentId).startsWith('loc_')) {
+      try {
+        const { data, error } = await client
+          .from('tutor_assignments')
+          .select('id, questions_json')
+          .eq('id', assignmentId)
+          .maybeSingle();
+        if (!error && data && Array.isArray(data.questions_json)) {
+          return data.questions_json;
+        }
+      } catch (e) {}
+    }
+    const localRes = window.TCN.store.getLocalAssignment(assignmentId);
+    return localRes && localRes.assignment ? (localRes.assignment.questions_json || []) : [];
+  }
+
+  async function fetchSubmissionDetail(submissionId) {
+    if (client && isTutor() && submissionId && !String(submissionId).startsWith('loc_')) {
+      try {
+        const { data, error } = await client
+          .from('assignment_submissions')
+          .select('id, answers_json, tutor_feedback')
+          .eq('id', submissionId)
+          .maybeSingle();
+        if (!error && data) return data;
+      } catch (e) {}
+    }
+    return null;
+  }
+
   async function fetchTutorNotifications() {
     if (!isTutor()) return [];
     try {
-      const list = await fetchAssignmentsForTutor();
+      let list = [];
+      let subs = [];
       let studentsMap = {};
       if (client) {
-        const { data: profs } = await client.from('profiles').select('id, full_name, email');
-        if (Array.isArray(profs)) {
-          profs.forEach(p => { studentsMap[p.id] = p.full_name || p.email || 'Học sinh'; });
+        const [aRes, sRes, pRes] = await Promise.all([
+          client.from('tutor_assignments').select('id, title, created_at').order('created_at', { ascending: false }),
+          client.from('assignment_submissions').select('id, assignment_id, student_id, score, total, percent, grading_status, created_at'),
+          client.from('profiles').select('id, full_name, email')
+        ]);
+        list = (!aRes.error && Array.isArray(aRes.data)) ? aRes.data : [];
+        subs = (!sRes.error && Array.isArray(sRes.data)) ? sRes.data : [];
+        if (Array.isArray(pRes.data)) {
+          pRes.data.forEach(p => { studentsMap[p.id] = p.full_name || p.email || 'Học sinh'; });
         }
+      } else {
+        list = await fetchAssignmentsForTutor();
+        (list || []).forEach(a => {
+          (a.submissions || []).forEach(s => subs.push(s));
+        });
       }
+      const asgMap = {};
+      list.forEach(a => { asgMap[a.id] = a; });
       const flat = [];
-      (list || []).forEach(a => {
-        (a.submissions || []).forEach(s => {
-          flat.push({
-            submissionId: s.id,
-            assignmentId: a.id,
-            assignmentTitle: a.title,
-            studentId: s.student_id,
-            studentName: studentsMap[s.student_id] || 'Học sinh',
-            score: s.score,
-            total: s.total,
-            percent: s.percent,
-            gradingStatus: s.grading_status || 'graded',
-            createdAt: s.created_at || a.created_at || ''
-          });
+      subs.forEach(s => {
+        const a = asgMap[s.assignment_id];
+        if (!a) return;
+        flat.push({
+          submissionId: s.id,
+          assignmentId: a.id,
+          assignmentTitle: a.title,
+          studentId: s.student_id,
+          studentName: studentsMap[s.student_id] || 'Học sinh',
+          score: s.score,
+          total: s.total,
+          percent: s.percent,
+          gradingStatus: s.grading_status || 'graded',
+          createdAt: s.created_at || a.created_at || ''
         });
       });
       flat.sort((x, y) => String(y.createdAt).localeCompare(String(x.createdAt)));
@@ -703,15 +768,17 @@ window.TCN = window.TCN || {};
     if (isTutor()) return [];
     if (client && isLoggedIn()) {
       try {
-        const { data: list, error } = await client
-          .from('tutor_assignments')
-          .select('*')
-          .order('created_at', { ascending: false });
-        if (!error && Array.isArray(list)) {
-          const { data: subs } = await client
+        const [{ data: list, error }, { data: subs }] = await Promise.all([
+          client
+            .from('tutor_assignments')
+            .select(ASSIGNMENT_SUMMARY_COLS)
+            .order('created_at', { ascending: false }),
+          client
             .from('assignment_submissions')
-            .select('*')
-            .eq('student_id', currentUser.id);
+            .select(SUBMISSION_SUMMARY_COLS)
+            .eq('student_id', currentUser.id)
+        ]);
+        if (!error && Array.isArray(list)) {
           return list.map(a => ({
             ...a,
             submission: (subs || []).find(s => s.assignment_id === a.id) || null
@@ -816,11 +883,14 @@ window.TCN = window.TCN || {};
     syncProgressNow,
     pushTestResult,
     fetchAllStudentsForTutor,
+    fetchStudentProfilesForTutor,
     sendTutorGift,
     fetchPendingGifts,
     markGiftClaimed,
     createAssignment,
     fetchAssignmentsForTutor,
+    fetchAssignmentQuestions,
+    fetchSubmissionDetail,
     fetchTutorNotifications,
     deleteAssignment,
     fetchMyAssignments,

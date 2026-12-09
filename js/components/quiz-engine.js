@@ -113,7 +113,13 @@ window.TCN = window.TCN || {};
         const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
           ? 'audio/webm;codecs=opus'
           : (MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : '');
-        const rec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+        const recOpts = mime ? { mimeType: mime, audioBitsPerSecond: 24000 } : { audioBitsPerSecond: 24000 };
+        let rec;
+        try {
+          rec = new MediaRecorder(stream, recOpts);
+        } catch (optErr) {
+          rec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+        }
         const chunks = [];
         rec.ondataavailable = (e) => {
           if (e.data && e.data.size > 0) chunks.push(e.data);

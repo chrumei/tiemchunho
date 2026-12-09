@@ -896,9 +896,13 @@ window.TCN.views.tutor = function renderTutor(mount, params, query) {
     const skillsMeta = eb ? eb.SKILLS : [];
     let studentsList = [];
     if (auth && auth.isConfigured() && auth.isTutor()) {
-      const res = await auth.fetchAllStudentsForTutor();
-      if (res && Array.isArray(res.students)) {
-        studentsList = res.students.map(s => s.profile || s).filter(Boolean);
+      if (typeof auth.fetchStudentProfilesForTutor === 'function') {
+        studentsList = await auth.fetchStudentProfilesForTutor();
+      } else {
+        const res = await auth.fetchAllStudentsForTutor();
+        if (res && Array.isArray(res.students)) {
+          studentsList = res.students.map(s => s.profile || s).filter(Boolean);
+        }
       }
     }
     const diffsMeta = (eb && eb.DIFFICULTIES) || [
@@ -1326,10 +1330,17 @@ window.TCN.views.tutor = function renderTutor(mount, params, query) {
       });
 
       panel.querySelectorAll('[data-asg-pdf]').forEach(btn => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', async () => {
           const id = btn.getAttribute('data-asg-pdf');
           const a = assignedList.find(x => String(x.id) === String(id));
           if (!a) return;
+          let qs = Array.isArray(a.questions_json) ? a.questions_json : null;
+          if (!qs && auth && typeof auth.fetchAssignmentQuestions === 'function') {
+            btn.disabled = true;
+            qs = await auth.fetchAssignmentQuestions(a.id);
+            a.questions_json = qs;
+            btn.disabled = false;
+          }
           const targetObj = a.target_student_id ? studentsList.find(x => x.id === a.target_student_id) : null;
           const targetLabel = a.target_student_id ? (targetObj ? targetObj.full_name : '1 học sinh') : 'Tất cả học sinh';
           eb.openPdfPreview({
@@ -1338,17 +1349,26 @@ window.TCN.views.tutor = function renderTutor(mount, params, query) {
             lessons: a.lessons || [1],
             timeLimitMinutes: a.time_limit_minutes || 0,
             dueDate: a.due_date || '',
-            questions: a.questions_json || []
+            questions: qs || []
           });
         });
       });
 
       panel.querySelectorAll('[data-sub-review]').forEach(btn => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', async () => {
           const [asgId, subId] = btn.getAttribute('data-sub-review').split(':');
           const asgObj = assignedList.find(x => String(x.id) === String(asgId));
           const subObj = asgObj ? (asgObj.submissions || []).find(x => String(x.id) === String(subId)) : null;
           if (!asgObj || !subObj) return;
+          if (!Array.isArray(subObj.answers_json) && auth && typeof auth.fetchSubmissionDetail === 'function') {
+            btn.disabled = true;
+            const detail = await auth.fetchSubmissionDetail(subObj.id);
+            btn.disabled = false;
+            if (detail) {
+              subObj.answers_json = Array.isArray(detail.answers_json) ? detail.answers_json : [];
+              if (typeof detail.tutor_feedback === 'string') subObj.tutor_feedback = detail.tutor_feedback;
+            }
+          }
           const baseAns = Array.isArray(subObj.answers_json) ? JSON.parse(JSON.stringify(subObj.answers_json)) : [];
           reviewTarget = {
             assignmentId: asgId,

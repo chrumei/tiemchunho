@@ -401,6 +401,8 @@ window.TCN = window.TCN || {};
     let lastGradedKeys = [];
     let lastTutorSubIds = [];
     let lastAssignIds = [];
+    let cachedNotifData = null;
+    let notifInFlight = null;
 
     function getSeenSet(storageKey) {
       try {
@@ -420,15 +422,12 @@ window.TCN = window.TCN || {};
       } catch (e) {}
     }
 
-    async function refreshNotifications(options) {
-      if (!notifBadge || !notifList) return;
-      const opts = options || {};
-      const auth = window.TCN.auth;
-      const isTutorUser = Boolean(auth && typeof auth.isTutor === 'function' && auth.isTutor());
+    function renderNotificationsUI(data, opts) {
+      if (!notifBadge || !notifList || !data) return;
       let unreadCount = 0;
 
-      if (isTutorUser && typeof auth.fetchTutorNotifications === 'function') {
-        const subs = await auth.fetchTutorNotifications();
+      if (data.isTutor) {
+        const subs = data.subs || [];
         const seenTutor = getSeenSet('tcn_seen_tutor_subs');
         lastTutorSubIds = subs.map(s => String(s.submissionId || `${s.assignmentId}_${s.studentId}`));
         const unreadSubs = subs.filter(s => {
@@ -465,13 +464,8 @@ window.TCN = window.TCN || {};
           }).join('');
         }
       } else {
-        let items = [];
-        if (auth && typeof auth.fetchMyAssignments === 'function') {
-          items = await auth.fetchMyAssignments();
-        } else if (window.TCN.store && typeof window.TCN.store.getLocalAssignments === 'function') {
-          items = window.TCN.store.getLocalAssignments();
-        }
-
+        const items = data.items || [];
+        const gifts = data.gifts || [];
         const seenGraded = getSeenSet('tcn_seen_graded_subs');
         const seenAssigns = getSeenSet('tcn_seen_student_assigns');
         const currentGradedKeys = [];
@@ -488,10 +482,6 @@ window.TCN = window.TCN || {};
           }
           return false;
         });
-        let gifts = [];
-        if (auth && typeof auth.fetchPendingGifts === 'function') {
-          try { gifts = await auth.fetchPendingGifts(); } catch (e) { gifts = []; }
-        }
         lastGradedKeys = currentGradedKeys;
         lastAssignIds = currentAssignIds;
         unreadCount = unreadItems.length + gifts.length;
@@ -543,11 +533,51 @@ window.TCN = window.TCN || {};
         }
       }
 
-      if (opts.fromPoll && lastUnreadCount !== null && unreadCount > lastUnreadCount) {
+      if (opts && opts.fromPoll && lastUnreadCount !== null && unreadCount > lastUnreadCount) {
         if (window.TCN.sfx) window.TCN.sfx.play('win');
         if (window.TCN.toast) window.TCN.toast('🔔 Bạn có thông báo mới ở biểu tượng Chuông!');
       }
       lastUnreadCount = unreadCount;
+    }
+
+    async function refreshNotifications(options) {
+      if (!notifBadge || !notifList) return;
+      const opts = options || {};
+      const auth = window.TCN.auth;
+      if (auth && typeof auth.isConfigured === 'function' && auth.isConfigured() && !auth.isLoggedIn()) {
+        return;
+      }
+      if (opts.localOnly && cachedNotifData) {
+        renderNotificationsUI(cachedNotifData, opts);
+        return;
+      }
+      if (notifInFlight) return notifInFlight;
+
+      notifInFlight = (async () => {
+        try {
+          const isTutorUser = Boolean(auth && typeof auth.isTutor === 'function' && auth.isTutor());
+          if (isTutorUser && typeof auth.fetchTutorNotifications === 'function') {
+            const subs = await auth.fetchTutorNotifications();
+            cachedNotifData = { isTutor: true, subs };
+          } else {
+            let items = [];
+            if (auth && typeof auth.fetchMyAssignments === 'function') {
+              items = await auth.fetchMyAssignments();
+            } else if (window.TCN.store && typeof window.TCN.store.getLocalAssignments === 'function') {
+              items = window.TCN.store.getLocalAssignments();
+            }
+            let gifts = [];
+            if (auth && typeof auth.fetchPendingGifts === 'function') {
+              try { gifts = await auth.fetchPendingGifts(); } catch (e) { gifts = []; }
+            }
+            cachedNotifData = { isTutor: false, items, gifts };
+          }
+          renderNotificationsUI(cachedNotifData, opts);
+        } finally {
+          notifInFlight = null;
+        }
+      })();
+      return notifInFlight;
     }
     window.TCN.refreshNotifications = refreshNotifications;
 
@@ -566,7 +596,7 @@ window.TCN = window.TCN || {};
             addSeenIds('tcn_seen_graded_subs', lastGradedKeys);
             addSeenIds('tcn_seen_student_assigns', lastAssignIds);
           }
-          setTimeout(() => refreshNotifications(), 300);
+          renderNotificationsUI(cachedNotifData, { fromPoll: false });
         }
       });
       notifPop.addEventListener('click', (e) => {
@@ -578,7 +608,7 @@ window.TCN = window.TCN || {};
           if (tKey) addSeenIds('tcn_seen_tutor_subs', [tKey]);
           notifPop.hidden = true;
           notifBtn.setAttribute('aria-expanded', 'false');
-          refreshNotifications();
+          renderNotificationsUI(cachedNotifData, { fromPoll: false });
         }
       });
       document.addEventListener('click', (e) => {
@@ -588,12 +618,12 @@ window.TCN = window.TCN || {};
         }
       });
     }
-    refreshNotifications();
     setInterval(() => {
+      if (document.hidden) return;
       if (window.TCN.auth && window.TCN.auth.isLoggedIn()) {
         refreshNotifications({ fromPoll: true });
       }
-    }, 20000);
+    }, 180000);
 
     // 3. Vocab Modal, Auth Modal Close Controls & Keyboard Shortcuts
     const accountBtn = document.getElementById('account-btn');
