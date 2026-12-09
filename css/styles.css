@@ -2244,39 +2244,51 @@ body.tone-colors-on .tone-4 {
     display: none;
   }
   .brand-logo {
-    gap: 0.4rem;
+    gap: 0.3rem;
     min-width: 0;
+    flex-shrink: 1;
   }
   .brand-logo-badge {
-    width: 28px;
-    height: 28px;
+    width: 26px;
+    height: 26px;
   }
   .brand-name {
-    font-size: 0.9rem;
+    font-size: 0.84rem;
     white-space: nowrap;
   }
   .header-inner {
-    gap: 0.3rem;
-    padding: 0 0.5rem;
+    gap: 0.25rem;
+    padding: 0 0.45rem;
   }
   .header-actions {
-    gap: 0.22rem;
+    gap: 0.18rem;
     flex-shrink: 0;
+    min-width: 0;
+  }
+  .streak-header-pill {
+    padding: 0.22rem 0.42rem;
+    font-size: 0.74rem;
+    gap: 0.16rem;
+  }
+  .streak-header-pill > span:last-child {
+    display: none;
   }
   .icon-btn {
-    padding: 0.28rem 0.38rem;
-    font-size: 0.72rem;
+    padding: 0.24rem 0.34rem;
+    font-size: 0.76rem;
+    line-height: 1.1;
   }
   #account-btn {
-    max-width: 72px;
+    max-width: 44px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
   .hamburger-btn {
-    width: 32px;
-    height: 32px;
-    padding: 5px;
+    width: 30px;
+    height: 30px;
+    padding: 4px;
+    flex-shrink: 0;
   }
   .compact-write-grid {
     grid-template-columns: 1fr;
@@ -4256,6 +4268,32 @@ body.tcn-game-mode .main-content {
   object-fit: cover;
   display: block;
 }
+@media (max-width: 520px) {
+  .brand-logo {
+    gap: 0.24rem;
+    flex-shrink: 0;
+  }
+  .brand-logo-badge {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+  }
+  .brand-name {
+    font-size: 0.78rem;
+  }
+  .streak-header-pill {
+    padding: 0.18rem 0.36rem;
+    font-size: 0.72rem;
+    gap: 0.12rem;
+  }
+  .header-actions {
+    gap: 0.16rem;
+  }
+  .icon-btn {
+    padding: 0.22rem 0.28rem;
+    font-size: 0.74rem;
+  }
+}
 
 .settings-popover {
   width: 350px;
@@ -4981,26 +5019,6 @@ body.tcn-game-mode .main-content {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-@media (max-width: 1180px) {
-  .header-tool-btn .tool-label {
-    display: none;
-  }
-  .header-inner {
-    gap: 0.45rem;
-    min-width: 0;
-  }
-  .header-actions {
-    gap: 0.3rem;
-    min-width: 0;
-  }
-  #account-btn {
-    max-width: 115px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-}
-
 @media (max-width: 520px) {
   .bb-series-tabs {
     grid-template-columns: 1fr;

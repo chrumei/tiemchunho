@@ -14,7 +14,7 @@ window.TCN.views.home = function renderHome(mount) {
   const progressPct = Math.round((completedCount / totalLessons) * 100);
   const auth = window.TCN.auth;
   const isTutor = Boolean(auth && auth.isTutor());
-  const showTutorSection = !auth || !auth.isConfigured() || isTutor;
+  const showTutorSection = !auth || (typeof auth.canAccessTutor === 'function' ? auth.canAccessTutor() : (!auth.isConfigured() || isTutor));
   const shop = window.TCN.store.getShop ? window.TCN.store.getShop() : null;
   const actStats = window.TCN.store.getActivityStats ? window.TCN.store.getActivityStats() : { streakCount: 0, longestStreak: 0, totalDays: 0 };
   const shopH = (shop && window.TCN.tinyShop) ? window.TCN.tinyShop.getHelpers(shop) : null;

@@ -13,10 +13,14 @@ window.TCN.views.tutor = function renderTutor(mount, params, query) {
   const reg = window.TCN.registry;
   const auth = window.TCN.auth;
 
-  // STRICT SERVER-VERIFIED ROLE LOCK when Supabase Cloud Auth is active
-  if (auth && auth.isConfigured() && !auth.isTutor()) {
-    const loggedIn = auth.isLoggedIn();
-    const prof = auth.getProfile();
+  // STRICT ROLE LOCK: Cloud mode requires server-verified tutor role; study-only mode locks #tutor on public web (local teaching only)
+  const canOpenTutor = auth && typeof auth.canAccessTutor === 'function'
+    ? auth.canAccessTutor()
+    : (!auth || !auth.isConfigured() || auth.isTutor());
+  if (!canOpenTutor) {
+    const loggedIn = Boolean(auth && auth.isLoggedIn());
+    const prof = auth && auth.getProfile ? auth.getProfile() : null;
+    const isPausedAuth = Boolean(auth && auth.isStudyOnlyMode && auth.isStudyOnlyMode());
     mount.innerHTML = `
       <section class="page-header">
         <div class="container">
@@ -30,28 +34,65 @@ window.TCN.views.tutor = function renderTutor(mount, params, query) {
           <div class="card tutor-lock-card text-center" style="max-width:560px;margin:0 auto;padding:2.25rem 1.75rem;">
             <div style="font-size:2.6rem;margin-bottom:0.5rem;">🔒</div>
             <h2 class="serif" style="margin:0 0 0.45rem;">
-              ${loggedIn ? 'Tài khoản học sinh không có quyền truy cập mục này' : 'Vui lòng đăng nhập tài khoản Gia sư'}
+              ${isPausedAuth
+                ? 'Khu vực này chỉ dành riêng cho Gia sư'
+                : (loggedIn ? 'Tài khoản học sinh không có quyền truy cập mục này' : 'Vui lòng đăng nhập tài khoản Gia sư')}
             </h2>
             <p class="small-muted" style="margin:0 0 1.25rem;">
-              ${loggedIn
-                ? `Bạn đang đăng nhập với tài khoản học sinh <strong>${prof.full_name}</strong> (${prof.email}). Hãy tiếp tục tự học trong Giáo trình HSK 1, Vui học hoặc Ôn tập &amp; kiểm tra nhé!`
-                : 'Nếu bạn là gia sư giảng dạy, hãy đăng nhập bằng tài khoản Gia sư đã được cấp quyền trên hệ thống.'}
+              ${isPausedAuth
+                ? 'Hệ thống đang mở chế độ tự ôn bài cho học viên. Em hãy vào Học theo giáo trình, Vui học hoặc Ôn tập &amp; kiểm tra để tiếp tục ôn bài nhé!'
+                : (loggedIn
+                  ? `Bạn đang đăng nhập với tài khoản học sinh <strong>${prof.full_name}</strong> (${prof.email}). Hãy tiếp tục tự học trong Giáo trình HSK 1, Vui học hoặc Ôn tập &amp; kiểm tra nhé!`
+                  : 'Nếu bạn là gia sư giảng dạy, hãy đăng nhập bằng tài khoản Gia sư đã được cấp quyền trên hệ thống.')}
             </p>
             <div class="flex flex-wrap gap-sm" style="justify-content:center;">
-              ${loggedIn
+              ${(loggedIn || isPausedAuth)
                 ? `<a href="#curriculum" class="btn btn-primary btn-sm">Quay lại Học theo giáo trình</a>
-                   <button type="button" class="btn btn-outline btn-sm" id="tutor-switch-account">Chuyển tài khoản</button>`
+                   ${isPausedAuth ? '<a href="#home" class="btn btn-outline btn-sm">Về Trang chủ</a>' : '<button type="button" class="btn btn-outline btn-sm" id="tutor-switch-account">Chuyển tài khoản</button>'}`
                 : `<button type="button" class="btn btn-primary" id="tutor-login-open">🔑 Đăng nhập tài khoản Gia sư</button>
                    <a href="#home" class="btn btn-outline">Về Trang chủ</a>`}
             </div>
+            ${isPausedAuth ? `
+              <div style="margin-top:1.5rem;padding-top:1.15rem;border-top:1px dashed var(--border);">
+                <p class="small-muted" style="margin:0 0 0.65rem;font-size:0.86rem;">
+                  👩‍🏫 <strong>Bạn là Gia sư đang dạy trên iPad / thiết bị khác?</strong><br>
+                  Nhập mã PIN gia sư để mở khóa khu vực này trên máy hiện tại:
+                </p>
+                <form id="tutor-pin-form" class="flex flex-wrap gap-xs" style="justify-content:center;align-items:center;">
+                  <input type="password" inputmode="numeric" autocomplete="off" class="input" id="tutor-pin-input" placeholder="Nhập mã PIN..." style="max-width:170px;text-align:center;" required>
+                  <button type="submit" class="btn btn-secondary btn-sm">🔓 Mở Góc gia sư</button>
+                </form>
+                <div class="feedback-banner err mt-sm" id="tutor-pin-err" hidden style="margin-bottom:0;"></div>
+              </div>
+            ` : ''}
           </div>
         </div>
       </section>
     `;
     const loginBtn = mount.querySelector('#tutor-login-open');
-    if (loginBtn) loginBtn.addEventListener('click', () => auth.openAuthModal('login'));
+    if (loginBtn && auth) loginBtn.addEventListener('click', () => auth.openAuthModal('login'));
     const switchBtn = mount.querySelector('#tutor-switch-account');
-    if (switchBtn) switchBtn.addEventListener('click', () => auth.openAuthModal('login'));
+    if (switchBtn && auth) switchBtn.addEventListener('click', () => auth.openAuthModal('login'));
+    const pinForm = mount.querySelector('#tutor-pin-form');
+    if (pinForm && auth && typeof auth.unlockTutorWithPin === 'function') {
+      pinForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = mount.querySelector('#tutor-pin-input');
+        const errEl = mount.querySelector('#tutor-pin-err');
+        const ok = auth.unlockTutorWithPin(inp ? inp.value : '');
+        if (ok) {
+          if (window.TCN.sfx) window.TCN.sfx.play('win');
+          if (window.TCN.toast) window.TCN.toast('🔓 Đã mở khóa Góc gia sư trên thiết bị này!');
+          if (window.TCN.refreshView) window.TCN.refreshView();
+        } else {
+          if (errEl) {
+            errEl.textContent = 'Mã PIN chưa đúng. Bạn kiểm tra lại nhé!';
+            errEl.hidden = false;
+          }
+          if (inp) inp.focus();
+        }
+      });
+    }
     return;
   }
 
@@ -172,8 +213,15 @@ window.TCN.views.tutor = function renderTutor(mount, params, query) {
           </div>
           ${auth && !auth.isConfigured() ? `
             <div class="card card-sand mb-md no-print flex flex-wrap items-center justify-between gap-sm" style="padding:0.75rem 1rem;font-size:0.86rem;">
-              <span>🔓 <strong>Chế độ cục bộ:</strong> Sau khi kết nối Supabase (<code>HUONG_DAN_SUPABASE.md</code>), Góc gia sư sẽ <strong>tự động khóa 🔒</strong> đối với học sinh và bật bảng theo dõi tiến độ trực tuyến.</span>
-              <button type="button" class="btn btn-outline btn-xs" id="tutor-setup-guide-btn">Xem hướng dẫn bật máy chủ</button>
+              <span>${auth.isStudyOnlyMode && auth.isStudyOnlyMode()
+                ? (auth.isPinUnlocked && auth.isPinUnlocked()
+                  ? '🔓 <strong>Đã mở khóa Gia sư bằng mã PIN:</strong> Thiết bị này đang mở Góc gia sư &amp; Slide 1-1 để dạy học; học sinh trên máy khác vẫn bị khóa 🔒.'
+                  : '🔓 <strong>Chế độ giảng dạy nội bộ (Local):</strong> Góc gia sư &amp; Slide 1-1 đang mở trên máy của bạn để dạy học; trên web công khai mục này vẫn tự động khóa 🔒 đối với học sinh.')
+                : '🔓 <strong>Chế độ cục bộ:</strong> Sau khi kết nối Supabase (<code>HUONG_DAN_SUPABASE.md</code>), Góc gia sư sẽ <strong>tự động khóa 🔒</strong> đối với học sinh và bật bảng theo dõi tiến độ trực tuyến.'}</span>
+              <div class="flex flex-wrap gap-xs">
+                ${auth.isPinUnlocked && auth.isPinUnlocked() ? '<button type="button" class="btn btn-soft btn-xs" id="tutor-pin-lock-btn">🔒 Khóa lại</button>' : ''}
+                <button type="button" class="btn btn-outline btn-xs" id="tutor-setup-guide-btn">${auth.isStudyOnlyMode && auth.isStudyOnlyMode() ? 'Xem thông tin chế độ' : 'Xem hướng dẫn bật máy chủ'}</button>
+              </div>
             </div>
           ` : ''}
           <div id="tutor-panel"></div>
@@ -183,6 +231,14 @@ window.TCN.views.tutor = function renderTutor(mount, params, query) {
 
     const guideBtn = mount.querySelector('#tutor-setup-guide-btn');
     if (guideBtn) guideBtn.addEventListener('click', () => auth.openAuthModal('login'));
+    const pinLockBtn = mount.querySelector('#tutor-pin-lock-btn');
+    if (pinLockBtn && auth && typeof auth.lockTutorPin === 'function') {
+      pinLockBtn.addEventListener('click', () => {
+        auth.lockTutorPin();
+        if (window.TCN.toast) window.TCN.toast('🔒 Đã khóa lại Góc gia sư trên thiết bị này.');
+        if (window.TCN.refreshView) window.TCN.refreshView();
+      });
+    }
 
     mount.querySelectorAll('[data-ttab]').forEach(btn => {
       btn.addEventListener('click', () => {
